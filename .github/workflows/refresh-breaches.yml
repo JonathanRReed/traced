@@ -1,0 +1,55 @@
+name: Refresh breach list
+
+# The site is static: it reads Have I Been Pwned once, at build time. Nothing
+# rebuilt it between pushes, so new breaches waited for the next code change.
+# This checks the public list once a day and, when it has changed, commits a
+# small marker. That push is what makes Cloudflare Pages rebuild.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-breach-list
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Read the public breach list
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 --max-time 60 \
+            --user-agent 'Traced/1.0 (traced.jonathanrreed.com)' \
+            https://haveibeenpwned.com/api/v3/breaches \
+            --output "$RUNNER_TEMP/breaches.json"
+          # An error page or an empty list must never look like a change.
+          jq --exit-status 'type == "array" and length > 0 and all(.[]; (.Name | type) == "string" and (.AddedDate | type) == "string")' \
+            "$RUNNER_TEMP/breaches.json" > /dev/null
+      - name: Record what the list looks like now
+        run: |
+          digest=$(jq --sort-keys --compact-output . "$RUNNER_TEMP/breaches.json" | sha256sum | cut -d ' ' -f 1)
+          jq --arg digest "$digest" \
+            '{breaches: length, newestAdded: (map(.AddedDate) | max), sha256: $digest}' \
+            "$RUNNER_TEMP/breaches.json" > data/hibp-list.json
+          cat data/hibp-list.json
+      - name: Push the marker when the list changed
+        run: |
+          if git diff --quiet -- data/hibp-list.json; then
+            echo 'Breach list unchanged. No rebuild needed.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/hibp-list.json
+          git commit -m 'chore: rebuild for a changed HIBP breach list'
+          git push origin HEAD:main

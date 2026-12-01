@@ -13,7 +13,7 @@ import Footer from '../components/Footer.astro'
   <main id="main-content" tabindex="-1" class="page">
     <header class="page-head band">
       <h1>Privacy policy</h1>
-      <p class="muted">Last updated October 21, 2026</p>
+      <p class="muted">Last updated November 30, 2026</p>
     </header>
     <div class="wrap">
 
@@ -47,12 +47,14 @@ import Footer from '../components/Footer.astro'
           <h2>Network requests</h2>
           <p>
             When you open a page, your browser downloads static files and breach metadata from Cloudflare Pages.
-            Because all of the fonts are self-hosted on this domain, nothing calls out to Google Fonts or any ad or
+            The company logos next to each breach load from Have I Been Pwned's logo server, and the photo on the
+            About page loads from img.jonathanrreed.com. Because all of the fonts are self-hosted on this domain, nothing calls out to Google Fonts or any ad or
             tracking scripts. If you run a password check, your browser makes one request to the Pwned Passwords API
             with that 5-character hash prefix.
           </p>
           <p>
-            Cloudflare Pages and the Pwned Passwords API may still keep standard server request logs on their side, and
+            Cloudflare Pages, those two image hosts, and the Pwned Passwords API may still keep standard server request
+            logs on their side, and
             I don't have control over those.
           </p>
         </section>
