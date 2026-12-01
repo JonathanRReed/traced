@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Footer from '../components/Footer.astro'
 import { getAllBreaches } from '../lib/hibp'
-import { byNewest, formatPwnCount, getAllDataClasses, getTotalPwnCount, yearStats } from '../lib/utils'
+import { byNewest, formatFullDate, formatPwnCount, getAllDataClasses, getTotalPwnCount, yearStats } from '../lib/utils'
 import { isIndexableCase } from '../lib/index-policy'
 import { Ledger } from '../components/Ledger'
 import type { BreachSummary } from '../lib/types'
@@ -19,6 +19,9 @@ const fullRecordCount = breaches.filter(isIndexableCase).length
 // Every number on this page is counted from the same HIBP payload the pages
 // are built from, so the copy cannot drift from the list it describes.
 const count = breaches.length.toLocaleString('en-US')
+
+// The list is read from HIBP during the build, so the build date is the pull date.
+const pulled = formatFullDate(new Date().toISOString())
 
 // The headline is three lines, each sized to fill the width of the page.
 const headline = [formatPwnCount(totalPwned), 'accounts exposed in', `${count} breaches`]
@@ -73,7 +76,7 @@ const initial: BreachSummary[] = [...breaches]
       <p>
         TRACED is a searchable archive of public data breaches, pulled from
         <a href="https://haveibeenpwned.com" target="_blank" rel="noopener">Have I Been Pwned<span class="sr-only"> (opens in a new tab)</span></a>
-        whenever the site rebuilds. Each of the {count} breaches has its own case file showing when it happened, what
+        whenever the site rebuilds. The last pull was {pulled}. Each of the {count} breaches has its own case file showing when it happened, what
         kind of data leaked, and when HIBP added it. Out of those, {passwordCount.toLocaleString('en-US')} included
         passwords.
       </p>

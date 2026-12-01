@@ -19,7 +19,9 @@ Open `http://localhost:4321`. `bun run build` writes the static site to `dist/`;
 
 The app uses Astro 7, React 19 islands, Tailwind CSS 4 and [Starwind UI](https://starwind.dev) components. Motion is plain CSS. Fonts (Martian Mono, Doto, Atkinson Hyperlegible) are self-hosted through Fontsource. Cloudflare Pages serves `dist/` as static files, so there is no adapter. The public breach and password data paths used here require no API key.
 
-`bun test` runs the unit tests and `bun run check` type-checks the project.
+`bun test` runs the unit tests and `bun run check` type-checks the project. The Verify workflow runs both, then the build, on every push and pull request.
+
+The breach list is read from HIBP at build time. The Refresh breach list workflow checks HIBP once a day and commits `data/hibp-list.json` when the list has changed, which makes Cloudflare Pages rebuild. The homepage prints the date of the last pull.
 
 The design is three flat fields: a green band for each page's title, paper for the content, ink for the footer. Titles and figures are set in Doto (a dot-matrix face), data in Martian Mono, prose in Atkinson Hyperlegible. Every list sits on alternating green bars, and data types worth acting on are marked in red with an asterisk. The dark theme is the same system on indigo. There are three font choices (Printout, Readable, OpenDyslexic). Theme and font live in the Aa menu and are saved in `localStorage`. Design tokens are in `src/styles/global.css`; the rows, record panels, list controls and island styles are in `src/styles/components.css`.
 
