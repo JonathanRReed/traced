@@ -94,7 +94,6 @@ export function CommandPalette() {
     })
 
     if (!q) {
-      // With nothing typed: the pages, then the biggest breaches on file.
       const biggest = [...breaches].sort((a, b) => b.PwnCount - a.PwnCount).slice(0, 12)
       return [...PAGES, ...biggest.map(toItem)]
     }
