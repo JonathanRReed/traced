@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import Footer from '../../components/Footer.astro'
 import { getAllBreaches } from '../../lib/hibp'
 import {
+  ARCHIVE_BY_YEAR_PATH,
   ARCHIVE_PAGE_SIZE,
   archiveCases,
   archivePageCount,
@@ -112,7 +113,15 @@ const archiveSchema = {
       <nav class="breadcrumb data" aria-label="Breadcrumb">
         <a href="/">Breaches</a>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">Case index</span>
+        {current > 1 ? (
+          <>
+            <a href="/archive/">Case index</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Page {current}</span>
+          </>
+        ) : (
+          <span aria-current="page">Case index</span>
+        )}
       </nav>
 
       <header class="index-header">
@@ -120,11 +129,12 @@ const archiveSchema = {
         <p class="muted data">
           Page {current} of {lastPage}, cases {firstIndex} to {lastIndex} of {page.total}
         </p>
+        <p class="data"><a href={ARCHIVE_BY_YEAR_PATH}>Browse case files by year</a></p>
       </header>
     </div>
 
     <LedgerHead />
-    <ol class="rows" start={firstIndex}>
+    <ol class="rows" role="list" start={firstIndex}>
       {page.data.map((breach) => (
         <LedgerRow breach={breach} />
       ))}

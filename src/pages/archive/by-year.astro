@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Footer from '../../components/Footer.astro'
+import { LedgerHead, LedgerRow } from '../../components/LedgerRow'
+import { archiveCases } from '../../lib/archive-index'
+import { getAllBreaches } from '../../lib/hibp'
+import type { HibpBreach } from '../../lib/types'
+import { breachYear, formatPwnCount, getTotalPwnCount } from '../../lib/utils'
+
+const cases = archiveCases(await getAllBreaches())
+const byYear = new Map<number, HibpBreach[]>()
+for (const breach of cases) {
+  const year = breachYear(breach.BreachDate)
+  if (year === null) continue
+  const yearCases = byYear.get(year) ?? []
+  yearCases.push(breach)
+  byYear.set(year, yearCases)
+}
+const years = [...byYear].sort(([a], [b]) => b - a)
+---
+
+<BaseLayout
+  currentPath="/archive/"
+  title="Breach cases by year | TRACED"
+  description={`Browse ${formatPwnCount(cases.length)} breach case files by the year each breach occurred. See how many accounts were exposed and which data leaked.`}
+>
+  <main id="main-content" tabindex="-1" class="year-page">
+    <div class="band wrap year-top">
+      <nav class="breadcrumb data" aria-label="Breadcrumb">
+        <a href="/">Breaches</a>
+        <span aria-hidden="true">/</span>
+        <a href="/archive/">Case index</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">By year</span>
+      </nav>
+      <header>
+        <h1>Breach cases by year</h1>
+        <p class="muted data">{formatPwnCount(cases.length)} case files</p>
+      </header>
+    </div>
+
+    <nav class="wrap year-nav" aria-label="Jump to a breach year">
+      <ul role="list">
+        {years.map(([year, yearCases]) => (
+          <li>
+            <a class="btn btn-ghost" href={`#year-${year}`}>
+              {year}
+              <span class="muted">
+                {yearCases.length}<span class="sr-only"> {yearCases.length === 1 ? 'case file' : 'case files'}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    {years.map(([year, yearCases]) => {
+      const passwords = yearCases.filter((breach) => breach.DataClasses.includes('Passwords')).length
+      return (
+        <section class="year-group" aria-labelledby={`year-${year}`}>
+          <header class="wrap year-summary">
+            <h2 id={`year-${year}`} tabindex="-1">{year}</h2>
+            <p class="muted data">
+              {yearCases.length} {yearCases.length === 1 ? 'case' : 'cases'},
+              {formatPwnCount(getTotalPwnCount(yearCases))} exposed accounts,
+              {passwords} {passwords === 1 ? 'case' : 'cases'} with leaked passwords
+            </p>
+          </header>
+          <LedgerHead />
+          <ol class="rows" role="list">
+            {yearCases.map((breach) => <LedgerRow breach={breach} />)}
+          </ol>
+        </section>
+      )
+    })}
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .year-page {
+    padding-bottom: 5rem;
+  }
+
+  .year-top {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+    padding-block: 1.25rem clamp(1.75rem, 4vw, 2.75rem);
+  }
+
+  .year-top p {
+    margin-top: 1rem;
+  }
+
+  .year-nav {
+    padding-block: 1.5rem;
+  }
+
+  .year-nav ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .year-nav a {
+    width: 100%;
+    justify-content: space-between;
+    padding-inline: 0.65rem;
+  }
+
+  .year-group {
+    margin-bottom: 2rem;
+  }
+
+  /* Year anchors need stable offsets before their rows enter the viewport. */
+  .year-group :global(.row) {
+    content-visibility: visible;
+  }
+
+  .year-summary {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 1rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  @media (max-width: 40rem) {
+    .year-summary h2 {
+      scroll-margin-top: 2.5rem;
+    }
+  }
+</style>

@@ -3,28 +3,12 @@ import { isIndexableCase } from './index-policy'
 import { byNewest } from './utils'
 
 /**
- * Shared definition of the server-rendered case index at /archive/.
- *
- * The homepage list server-renders only its newest rows; the rest arrive with
- * JavaScript, so a crawler that does not run it sees a fraction of the case
- * pages there. Before this hub the
- * only inbound path to most case files was sitemap.xml plus the four related
- * cases on each page, which left the corpus effectively flat and pushed a large
- * share of it past three clicks from the homepage. /archive/ is the static,
- * paginated counterpart: plain <a> links, deterministic order, every indexable
- * case reachable in three clicks.
- *
- * Only indexable cases are listed. Records that fail `isIndexableCase` render
- * noindex,follow and stay out of sitemap.xml, so spending hub link slots and
- * crawl budget on them would dilute the pages that can actually rank. They
- * remain reachable through the client archive, the command palette, and the
- * related-cases module.
- *
- * `sitemap.xml.ts` and `pages/archive/[...page].astro` both import from here so
- * the submitted URL set and the generated route set can never drift apart.
+ * The paginated archive, year browser, and sitemap share the same indexable
+ * case list. The homepage search also includes records marked noindex.
  */
 
 export const ARCHIVE_PAGE_SIZE = 50
+export const ARCHIVE_BY_YEAR_PATH = '/archive/by-year/'
 
 /**
  * Deterministic listing order: newest breach date first, then name as a

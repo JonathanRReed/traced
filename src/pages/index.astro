@@ -4,6 +4,7 @@ import Footer from '../components/Footer.astro'
 import { getAllBreaches } from '../lib/hibp'
 import { byNewest, formatFullDate, formatPwnCount, getAllDataClasses, getTotalPwnCount, yearStats } from '../lib/utils'
 import { isIndexableCase } from '../lib/index-policy'
+import { ARCHIVE_BY_YEAR_PATH } from '../lib/archive-index'
 import { Ledger } from '../components/Ledger'
 import type { BreachSummary } from '../lib/types'
 
@@ -56,6 +57,7 @@ const initial: BreachSummary[] = [...breaches]
             <span style={`--chars: ${line.length}`}>{line} </span>
           ))}
         </h1>
+        <p class="archive-link data"><a href={ARCHIVE_BY_YEAR_PATH}>Browse case files by year</a></p>
       </div>
     </header>
 
@@ -94,6 +96,10 @@ const initial: BreachSummary[] = [...breaches]
 <style>
   .hero {
     padding-block: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 3.5vw, 2.5rem);
+  }
+
+  .archive-link {
+    margin-top: 1rem;
   }
 
   /* The face is fixed-pitch, so the size that makes a line span the page
