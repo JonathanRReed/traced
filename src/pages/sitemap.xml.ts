@@ -3,6 +3,7 @@ import type { HibpBreach } from '../lib/types'
 import { getAllBreaches } from '../lib/hibp'
 import { isIndexableCase } from '../lib/index-policy'
 import {
+  ARCHIVE_BY_YEAR_PATH,
   ARCHIVE_PAGE_SIZE,
   archiveCases,
   archivePageCount,
@@ -26,14 +27,15 @@ const siteUrl = 'https://traced.jonathanrreed.com'
  * When you change what one of these pages says, change its date here too.
  */
 const STATIC_PAGE_DATES: Record<string, string> = {
-  '/': '2026-10-21',
+  '/': '2026-12-10',
   '/check/': '2026-10-21',
   '/about/': '2026-10-21',
   '/contact/': '2026-10-21',
 }
 
 /** Last edit to the /archive/ template itself. Its pages are at least this old. */
-const ARCHIVE_TEMPLATE_DATE = '2026-10-21'
+const ARCHIVE_TEMPLATE_DATE = '2026-12-10'
+const ARCHIVE_BY_YEAR_TEMPLATE_DATE = '2026-12-10'
 
 function escapeXml(value: string): string {
   return value
@@ -62,11 +64,11 @@ function caseDate(breach: HibpBreach): string | undefined {
  * nothing produces the same date, and a new breach landing in HIBP moves the
  * page it lands on without anyone editing this file.
  */
-function archivePageDate(pageCases: HibpBreach[]): string {
+function archivePageDate(pageCases: HibpBreach[], templateDate: string): string {
   return pageCases.reduce((latest, breach) => {
     const date = caseDate(breach)
     return date && date > latest ? date : latest
-  }, ARCHIVE_TEMPLATE_DATE)
+  }, templateDate)
 }
 
 function urlEntry(path: string, lastmod?: string): string {
@@ -89,6 +91,7 @@ export const GET: APIRoute = async () => {
       path: archivePagePath(i + 1),
       lastmod: archivePageDate(
         cases.slice(i * ARCHIVE_PAGE_SIZE, (i + 1) * ARCHIVE_PAGE_SIZE),
+        ARCHIVE_TEMPLATE_DATE,
       ),
     }),
   )
@@ -98,6 +101,7 @@ export const GET: APIRoute = async () => {
       urlEntry(path, lastmod),
     ),
     ...archivePages.map(({ path, lastmod }) => urlEntry(path, lastmod)),
+    urlEntry(ARCHIVE_BY_YEAR_PATH, archivePageDate(cases, ARCHIVE_BY_YEAR_TEMPLATE_DATE)),
     // Must stay in step with caseRobots() in case/[name].astro: a submitted URL
     // that renders noindex is a wasted crawl.
     ...breaches
