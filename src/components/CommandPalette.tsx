@@ -128,7 +128,7 @@ export function CommandPalette() {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       setActiveIdx((i) => Math.max(i - 1, 0))
-    } else if (e.key === 'Enter' && items[activeIdx]) {
+    } else if (e.key === 'Enter' && e.target === inputRef.current && items[activeIdx]) {
       // Closing hands focus back to the search button. Without this, the same
       // Enter press would then activate that button and reopen the palette.
       e.preventDefault()
